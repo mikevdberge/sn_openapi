@@ -1,0 +1,74 @@
+{
+  "version": 1.0,
+  "tests": {
+    "contractTests": [
+      {
+        "openApiOperation": "*::/api/x_ingg2_lcm_snapi/lcm/lcm_calendar/actionable_items/*",
+        "statusSuccess": {
+          "enabled": true
+        }
+      },
+      {
+        "openApiOperation": "*::/api/x_ingg2_lcm_snapi/lcm/lcm_calendar/actionable_items/*",
+        "responseTime": {
+          "enabled": true,
+          "maxMs": 2000
+        }
+      },           
+      {
+        "openApiOperation": "*::/api/x_ingg2_lcm_snapi/lcm/lcm_calendar/actionable_items/*",
+        "jsonBody": {
+          "enabled": true
+        }
+      },
+      {
+        "openApiOperation": "*::/api/x_ingg2_lcm_snapi/lcm/lcm_calendar/actionable_items/*",
+        "schemaValidation": {
+          "enabled": true
+        }
+      },
+      {
+        "openApiOperation": "*::/api/x_ingg2_lcm_snapi/lcm/lcm_calendar/actionable_items/*",
+        "headersPresent": {
+          "enabled": true
+        }
+      }          
+    ]
+  },
+  "overwrites": [
+    {
+      "openApiOperation": "GET::/api/x_ingg2_lcm_snapi/lcm/lcm_calendar/actionable_items/{id}",
+      "overwriteRequestPathVariables": [
+        {
+          "key": "id",
+          "value": "df1659ad1ba3a110f14c42a0f54bcbf8",
+          "overwrite": true
+        }
+      ]
+    },
+      {
+        "openApiOperation": "GET::/api/x_ingg2_lcm_snapi/lcm/lcm_calendar/actionable_items/{id}",
+        "overwriteRequestQueryParams": [
+          {
+            "key": "limit",
+            "value": "",
+            "disable": true
+          },
+          {
+            "key": "cursor",
+            "value": "",
+            "disable": true
+          }          
+        ]
+      }
+],
+  "globals": {
+    "stripResponseExamples": true,
+    "portmanReplacements": [
+      {
+        "searchFor": "::",
+        "replaceWith": "=="
+      }
+    ]
+  }
+}

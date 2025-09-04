@@ -1,0 +1,378 @@
+{
+    "item": [
+        {
+            "id": "a4bda439-419c-4fce-9463-a7c546278b81",
+            "name": "calendar",
+            "description": {
+                "content": "LCM Calendar",
+                "type": "text/plain"
+            },
+            "item": [
+                {
+                    "id": "bbfe676f-05f3-4919-bf02-b20da42b6cd5",
+                    "name": "Get Calendar",
+                    "request": {
+                        "name": "Get Calendar",
+                        "description": {
+                            "content": "Retrieves actionable LCM Calendar items for a given Business Application",
+                            "type": "text/plain"
+                        },
+                        "url": {
+                            "path": [
+                                "api",
+                                "x_ingg2_lcm_snapi",
+                                "lcm",
+                                "lcm_calendar",
+                                "actionable_items",
+                                ":id"
+                            ],
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "query": [
+                                {
+                                    "disabled": false,
+                                    "key": "limit",
+                                    "value": "4709",
+                                    "description": "the maximum number of actionable lcm items that should be returned. enter 0 to only have metadata such as totals returned."
+                                },
+                                {
+                                    "disabled": false,
+                                    "key": "cursor",
+                                    "value": "in ullamc",
+                                    "description": "used in cursorbased pagination. the starting position from where to return actionable lcm items. typically the next cursor value as was retrieved in previous call."
+                                }
+                            ],
+                            "variable": [
+                                {
+                                    "disabled": false,
+                                    "type": "any",
+                                    "value": "",
+                                    "key": "id",
+                                    "description": "(Required) the ING Identifier of the Business Application"
+                                }
+                            ]
+                        },
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "method": "GET",
+                        "auth": null
+                    },
+                    "response": [
+                        {
+                            "id": "f99c1294-5e43-4680-93ab-337810481353",
+                            "name": "ok",
+                            "originalRequest": {
+                                "url": {
+                                    "path": [
+                                        "api",
+                                        "x_ingg2_lcm_snapi",
+                                        "lcm",
+                                        "lcm_calendar",
+                                        "actionable_items",
+                                        ":id"
+                                    ],
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "query": [
+                                        {
+                                            "key": "limit",
+                                            "value": "4709"
+                                        },
+                                        {
+                                            "key": "cursor",
+                                            "value": "in ullamc"
+                                        }
+                                    ],
+                                    "variable": [
+                                        {
+                                            "disabled": false,
+                                            "type": "any",
+                                            "value": "",
+                                            "key": "id",
+                                            "description": "(Required) the ING Identifier of the Business Application"
+                                        }
+                                    ]
+                                },
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "method": "GET",
+                                "body": {}
+                            },
+                            "status": "OK",
+                            "code": 200,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n  \"result\": {\n    \"httpStatus\": 200,\n    \"next cursor\": \"\",\n    \"records returned in this call\": 1,\n    \"timestamp total determination\": \"2019-08-24T14:15:22.000Z\",\n    \"total actionable LCM items\": 1,\n    \"data\": [\n      {\n        \"Active\": true,\n        \"False Positive\": false,\n        \"LCM Status\": \"To be migrated\",\n        \"Publisher\": \"Commvault Systems\",\n        \"Product\": \"MediaAgent\",\n        \"Version\": \"11.32.38\",\n        \"Edition\": \"\",\n        \"Discovery model\": \"File Agent 11.32.00.38-80.32000.0.5494260.320.61000\",\n        \"Discovery source\": \"BigFix Inventory\",\n        \"Installed on\": {\n          \"ING Identifier\": \"c20e3691c305c6547473311a05013158\",\n          \"Name\": \"clrv0000302475\"\n        }\n      }\n    ]\n  }\n}",
+                            "cookie": [],
+                            "_postman_previewlanguage": "json"
+                        },
+                        {
+                            "id": "bbb0942e-b4d0-43d2-910a-4d0137ca1d69",
+                            "name": "unauthorized",
+                            "originalRequest": {
+                                "url": {
+                                    "path": [
+                                        "api",
+                                        "x_ingg2_lcm_snapi",
+                                        "lcm",
+                                        "lcm_calendar",
+                                        "actionable_items",
+                                        ":id"
+                                    ],
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "query": [
+                                        {
+                                            "key": "limit",
+                                            "value": "4709"
+                                        },
+                                        {
+                                            "key": "cursor",
+                                            "value": "in ullamc"
+                                        }
+                                    ],
+                                    "variable": [
+                                        {
+                                            "disabled": false,
+                                            "type": "any",
+                                            "value": "",
+                                            "key": "id",
+                                            "description": "(Required) the ING Identifier of the Business Application"
+                                        }
+                                    ]
+                                },
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "method": "GET",
+                                "body": {}
+                            },
+                            "status": "Unauthorized",
+                            "code": 401,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n  \"result\": {\n    \"httpStatus\": 401,\n    \"error\": \"Not authorized\",\n    \"description\": \"user is not authorized\"\n  }\n}",
+                            "cookie": [],
+                            "_postman_previewlanguage": "json"
+                        },
+                        {
+                            "id": "7707c3de-3b4c-4373-a384-18b9046218d5",
+                            "name": "precondition failed",
+                            "originalRequest": {
+                                "url": {
+                                    "path": [
+                                        "api",
+                                        "x_ingg2_lcm_snapi",
+                                        "lcm",
+                                        "lcm_calendar",
+                                        "actionable_items",
+                                        ":id"
+                                    ],
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "query": [
+                                        {
+                                            "key": "limit",
+                                            "value": "4709"
+                                        },
+                                        {
+                                            "key": "cursor",
+                                            "value": "in ullamc"
+                                        }
+                                    ],
+                                    "variable": [
+                                        {
+                                            "disabled": false,
+                                            "type": "any",
+                                            "value": "",
+                                            "key": "id",
+                                            "description": "(Required) the ING Identifier of the Business Application"
+                                        }
+                                    ]
+                                },
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "method": "GET",
+                                "body": {}
+                            },
+                            "status": "Precondition Failed",
+                            "code": 412,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n  \"result\": {\n    \"httpStatus\": 412,\n    \"error\": \"Precondition failed\",\n    \"description\": \"Missing required fields\"\n  }\n}",
+                            "cookie": [],
+                            "_postman_previewlanguage": "json"
+                        },
+                        {
+                            "id": "961ccd4f-7ee8-4c6a-b590-7b3660b41a57",
+                            "name": "unprocessable entity",
+                            "originalRequest": {
+                                "url": {
+                                    "path": [
+                                        "api",
+                                        "x_ingg2_lcm_snapi",
+                                        "lcm",
+                                        "lcm_calendar",
+                                        "actionable_items",
+                                        ":id"
+                                    ],
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "query": [
+                                        {
+                                            "key": "limit",
+                                            "value": "4709"
+                                        },
+                                        {
+                                            "key": "cursor",
+                                            "value": "in ullamc"
+                                        }
+                                    ],
+                                    "variable": [
+                                        {
+                                            "disabled": false,
+                                            "type": "any",
+                                            "value": "",
+                                            "key": "id",
+                                            "description": "(Required) the ING Identifier of the Business Application"
+                                        }
+                                    ]
+                                },
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "method": "GET",
+                                "body": {}
+                            },
+                            "status": "Unprocessable Entity (WebDAV) (RFC 4918)",
+                            "code": 422,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n  \"result\": {\n    \"httpStatus\": 422,\n    \"error\": \"Unprocessable entity\",\n    \"description\": \"Unprocessable entity\"\n  }\n}",
+                            "cookie": [],
+                            "_postman_previewlanguage": "json"
+                        },
+                        {
+                            "id": "1f02d5bb-1298-4aca-9f88-5ce921f43379",
+                            "name": "internal server error",
+                            "originalRequest": {
+                                "url": {
+                                    "path": [
+                                        "api",
+                                        "x_ingg2_lcm_snapi",
+                                        "lcm",
+                                        "lcm_calendar",
+                                        "actionable_items",
+                                        ":id"
+                                    ],
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "query": [
+                                        {
+                                            "key": "limit",
+                                            "value": "4709"
+                                        },
+                                        {
+                                            "key": "cursor",
+                                            "value": "in ullamc"
+                                        }
+                                    ],
+                                    "variable": [
+                                        {
+                                            "disabled": false,
+                                            "type": "any",
+                                            "value": "",
+                                            "key": "id",
+                                            "description": "(Required) the ING Identifier of the Business Application"
+                                        }
+                                    ]
+                                },
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "method": "GET",
+                                "body": {}
+                            },
+                            "status": "Internal Server Error",
+                            "code": 500,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n  \"result\": {\n    \"httpStatus\": 500,\n    \"error\": \"Internal Server Error\",\n    \"description\": \"Internal Server Error\"\n  }\n}",
+                            "cookie": [],
+                            "_postman_previewlanguage": "json"
+                        }
+                    ],
+                    "event": [],
+                    "protocolProfileBehavior": {
+                        "disableBodyPruning": true
+                    }
+                }
+            ],
+            "event": []
+        }
+    ],
+    "event": [],
+    "variable": [
+        {
+            "type": "string",
+            "value": "https://ingdev2.service-now.com",
+            "key": "baseUrl"
+        }
+    ],
+    "info": {
+        "_postman_id": "3e571b28-98b2-43b9-b903-7a4f67126df9",
+        "name": "ServiceNow LCM API",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+        "description": {
+            "content": "Provides several API resources for LCM process\n\nContact Support:\n Email: mike.van.den.berge@gmail.com",
+            "type": "text/plain"
+        }
+    }
+}

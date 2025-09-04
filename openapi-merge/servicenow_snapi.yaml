@@ -1,0 +1,2722 @@
+openapi: 3.0.3
+info:
+  title: ServiceNow LCM API
+  description: >-
+    ## LCM
+
+
+    Provides several API resources for LCM process
+
+
+    ## ITSM
+
+
+    ServiceNow API or SNAPI provides access to ITSM, BLM and Meta data via a
+    REST API.\n This API is about the IT Service Management API or ITSM API.
+
+
+    ## Request API access
+
+    You need a Non Personal Account (NPA) to access the ServiceNow scripted API.
+    You can request an NPA by submitting a request on the ServiceNow Service
+    Portal. 
+
+    See [The
+    Forge](https://theforge.ing.net/product/45566/documentation/latest/snapi/snapi-access.html)
+    for more information
+
+
+    ## Authentication
+
+    This API uses the [Basic HTTP Authentication
+    Scheme](https://en.wikipedia.org/wiki/Basic_access_authentication).
+  version: '0.2'
+  license:
+    name: ICS
+    url: ing.com
+  contact:
+    name: Mike van den Berge
+    email: mike.van.den.berge@gmail.com
+    url: 'https://ing.service-now.com'
+servers:
+  - description: to be used by ServiceNow engineers only for development of this API
+    url: 'https://ingdev2.service-now.com'
+  - description: SNDO Test environment
+    url: 'https://ingtst.service-now.com'
+  - description: SNDO Acceptance environment
+    url: 'https://ingacc.service-now.com'
+  - description: SNDO Production environment
+    url: 'https://ing.service-now.com'
+security:
+  - basicHttpAuthentication: []
+tags:
+  - name: LCM Calendar
+    description: LCM Calendar
+  - name: Call Management
+  - name: Change Management
+  - name: Configuration Management
+  - name: Incident Management
+paths:
+  '/api/x_ingg2_lcm_snapi/lcm/lcm_calendar/actionable_items/{id}':
+    get:
+      summary: Retrieves actionable LCM Calendar items
+      description: Retrieves actionable LCM Calendar items for a given Business Application
+      operationId: GetCalendar
+      tags:
+        - LCM Calendar
+      parameters:
+        - name: id
+          examples:
+            backstage:
+              value: df1659ad1ba3a110f14c42a0f54bcbf8
+            unauthorized:
+              value: 401
+            precondition failed:
+              value: 412
+            unprocessable entity:
+              value: 422
+            internal server Error:
+              value: 500
+          in: path
+          description: the ING Identifier of the Business Application
+          required: true
+          schema: {}
+        - name: limit
+          in: query
+          description: >-
+            the maximum number of actionable lcm items that should be returned.
+            enter 0 to only have metadata such as totals returned.
+          schema:
+            type: integer
+            minimum: 0
+            maximum: 10000
+        - name: cursor
+          in: query
+          description: >-
+            used in cursorbased pagination. the starting position from where to
+            return actionable lcm items. typically the next cursor value as was
+            retrieved in previous call.
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReturnedItems'
+              examples:
+                backstage:
+                  summary: Example of a calendar for Backstage
+                  value:
+                    result:
+                      httpStatus: 200
+                      next cursor: ''
+                      records returned in this call: 1
+                      timestamp total determination: '2019-08-24T14:15:22.000Z'
+                      total actionable LCM items: 1
+                      data:
+                        - Active: true
+                          False Positive: false
+                          LCM Status: To be migrated
+                          Publisher: Commvault Systems
+                          Product: MediaAgent
+                          Version: 11.32.38
+                          Edition: ''
+                          Discovery model: File Agent 11.32.00.38-80.32000.0.5494260.320.61000
+                          Installed on:
+                            ING Identifier: c20e3691c305c6547473311a05013158
+                            Name: clrv0000302475
+        '401':
+          description: unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                unauthorized:
+                  value:
+                    result:
+                      httpStatus: 401
+                      error: Not authorized
+                      custom error: user is not authorized
+        '412':
+          description: precondition failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                precondition failed:
+                  value:
+                    result:
+                      httpStatus: 412
+                      error: Precondition failed
+                      custom error: Missing required fields
+        '422':
+          description: unprocessable entity
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                unprocessable entity:
+                  value:
+                    result:
+                      httpStatus: 422
+                      error: Unprocessable entity
+                      custom error: Unprocessable entity
+        '500':
+          description: internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                internal server Error:
+                  value:
+                    result:
+                      httpStatus: 500
+                      error: Internal Server Error
+                      custom error: Internal Server Error
+  /api/ingg2/v22/itsm/change:
+    get:
+      tags:
+        - Change Management
+      summary: Query Change records
+      description: "Use this request if you want to get a list of changes that match specified filter conditions. \n\n**Required parameters**\nThere are no specific required parameters, however at least one query parameter to filter/select the changes that need to be retrieved is required.\n\n**Optional parameters**\n| Name      | Location | Type   | Description  |\n| :-------- | :------- | :----- | :----------- |\n| Number    | URL      | String | The number of the change. You can use an operator to find multiple changes based on their number.   |\n\n\n**Available Operators**\nString operators are case sensitive. They should always be in uppercase.\n\n| Operator | Supported Type | Usage |\n| :------- | :------------- | :---- |\n| STARTSWITH | String | Name**STARTSWITH**=ACT |\n|CONTAINS | String |Name**CONTAINS**=Printer |\n|ENDSWITH | String | Number**ENDSWITH**=004 |\n|BETWEEN | Date (YYY-MM-DD) | Created**BETWEEN**=2017-02-05,2017-02-15 |\n|> | Date (YYY-MM-DD) | Created**>**=2017-02-15 |\n|< | Date (YYY-MM-DD)\tCreated**<**=2017-02-15 |\n|! | String, Reference, Choice | Incident State!=New |\n\n**Using multiple operators** \nMultiple Parameters should be concatenated with \"**&**\" symbol \nExample: https://ing.service-now.com/api/ingg2/itsm/change?DescriptionCONTAINS=Test**&**Incident State!=New\n\n**Limit the number of records retrieved** \nDe maximum number of records returned by the API is 10.000. If you want to limit the number of records that are returned even further, you can use the parameter **sysparm_limit**. \nExample: https://ing.service-now.com/api/ingg2/itsm/change?DescriptionCONTAINS=Test&Incident State!=New&sysparm_limit=10\n\n**Add field to the response** \nOnly a pre-defined list of fields per change record  are returned in the response. If a required field is not part of this pre-defined list, it can be added with the **sysparm_fields** query parameter. \nExample: https://ing.service-now.com/api/ingg2/itsm/change?DescriptionCONTAINS=Test&Incident State!=New&sysparm_fields=close code,cause code \n\nThe following fields are always returned: \n| Pre-defined list of fields that are returned |\n| :-- |\n| Assigned to  |\n| Assignment group |\n| Category |\n| Change phase |\n| Change state |\n| Number |\n| Planned start date |\n| Planned end date |\n| Requested by |\n| Service offering - L1 |\n| Support offering - L2 |\n\n**Note:** you can add fields to the list of fields that are returned. However, it is not possible to exclude fields from the pre-defined list."
+      operationId: search-changes
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  result:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        rowCount:
+                          type: integer
+                          x-ing-type: integer
+                        Assigned to:
+                          type: string
+                          x-ing-type: string
+                        Assignment group:
+                          type: string
+                          x-ing-type: string
+                        Category:
+                          type: string
+                          x-ing-type: string
+                        Change phase:
+                          type: string
+                          x-ing-type: string
+                        Change state:
+                          type: string
+                          x-ing-type: string
+                        Number:
+                          type: string
+                          x-ing-type: string
+                        Planned end date:
+                          type: string
+                          x-ing-type: string
+                        Planned start date:
+                          type: string
+                          x-ing-type: string
+                        Requested by:
+                          type: string
+                          x-ing-type: string
+                        Service offering - L1:
+                          type: string
+                          x-ing-type: string
+                        Support offering - L2:
+                          type: string
+                          x-ing-type: string
+                      x-ing-type: object
+                    x-ing-type: array
+                x-examples:
+                  example-1:
+                    result:
+                      - rowCount: 103
+                      - Assigned to: Daniel Wonink
+                        Assignment group: Tech/Infra/GEP/IT4IT
+                        Category: Normal Change
+                        Change phase: RFC Logging
+                        Change state: New
+                        Number: CHG0403010
+                        Planned end date: ''
+                        Planned start date: ''
+                        Requested by: Daniel Wonink (sysadmin)
+                        Service offering - L1: ServiceNow Global
+                        Support offering - L2: ServiceNow_DevOps Support
+                      - Assigned to: Frans Ebbinge
+                        Assignment group: Tech/Infra/GEP/IT4IT
+                        Category: Standard Change
+                        Change phase: Coordinate Change Implementation
+                        Change state: Approved
+                        Number: CHG0403001
+                        Planned end date: '17-01-2022 12:00:00'
+                        Planned start date: '17-01-2022 11:00:00'
+                        Requested by: Frans Ebbinge
+                        Service offering - L1: ServiceNow Global
+                        Support offering - L2: ServiceNow_ITSM Support
+            text/html:
+              schema:
+                type: object
+                properties:
+                  result:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        rowCount:
+                          type: integer
+                          x-ing-type: integer
+                        Assigned to:
+                          type: string
+                          x-ing-type: string
+                        Assignment group:
+                          type: string
+                          x-ing-type: string
+                        Category:
+                          type: string
+                          x-ing-type: string
+                        Change phase:
+                          type: string
+                          x-ing-type: string
+                        Change state:
+                          type: string
+                          x-ing-type: string
+                        Number:
+                          type: string
+                          x-ing-type: string
+                        Planned end date:
+                          type: string
+                          x-ing-type: string
+                        Planned start date:
+                          type: string
+                          x-ing-type: string
+                        Requested by:
+                          type: string
+                          x-ing-type: string
+                        Service offering - L1:
+                          type: string
+                          x-ing-type: string
+                        Support offering - L2:
+                          type: string
+                          x-ing-type: string
+                      x-ing-type: object
+                    x-ing-type: array
+                x-examples:
+                  example-1:
+                    result:
+                      - rowCount: 103
+                      - Assigned to: Daniel Wonink
+                        Assignment group: Tech/Infra/GEP/IT4IT
+                        Category: Normal Change
+                        Change phase: RFC Logging
+                        Change state: New
+                        Number: CHG0403010
+                        Planned end date: ''
+                        Planned start date: ''
+                        Requested by: Daniel Wonink (sysadmin)
+                        Service offering - L1: ServiceNow Global
+                        Support offering - L2: ServiceNow_DevOps Support
+                      - Assigned to: Frans Ebbinge
+                        Assignment group: Tech/Infra/GEP/IT4IT
+                        Category: Standard Change
+                        Change phase: Coordinate Change Implementation
+                        Change state: Approved
+                        Number: CHG0403001
+                        Planned end date: '17-01-2022 12:00:00'
+                        Planned start date: '17-01-2022 11:00:00'
+                        Requested by: Frans Ebbinge
+                        Service offering - L1: ServiceNow Global
+                        Support offering - L2: ServiceNow_ITSM Support
+            Query Change records example:
+              examples:
+                response:
+                  value:
+                    result:
+                      - rowCount: 2
+                      - Assigned to: Daniel Wonink
+                        Assignment group: Tech/Infra/GEP/IT4IT
+                        Category: Normal Change
+                        Change phase: RFC Logging
+                        Change state: New
+                        Number: CHG0403010
+                        Planned end date: ''
+                        Planned start date: ''
+                        Requested by: Daniel Wonink (sysadmin)
+                        Service offering - L1: ServiceNow Global
+                        Support offering - L2: ServiceNow_DevOps Support
+                      - Assigned to: Frans Ebbinge
+                        Assignment group: Tech/Infra/GEP/IT4IT
+                        Category: Standard Change
+                        Change phase: Coordinate Change Implementation
+                        Change state: Approved
+                        Number: CHG0403001
+                        Planned end date: '17-01-2022 12:00:00'
+                        Planned start date: '17-01-2022 11:00:00'
+                        Requested by: Frans Ebbinge
+                        Service offering - L1: ServiceNow Global
+                        Support offering - L2: ServiceNow_ITSM Support
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                type: object
+            text/html:
+              schema:
+                type: object
+    post:
+      tags:
+        - Change Management
+      summary: Create a new change
+      description: 'Use this request if you want to create a new change record. '
+      operationId: create-new-change
+      requestBody:
+        $ref: '#/components/requestBodies/Change'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  result:
+                    type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          number:
+                            type: string
+                            x-ing-type: string
+                        x-ing-type: object
+                      httpStatus:
+                        type: integer
+                        x-ing-type: integer
+                    x-ing-type: object
+                x-examples:
+                  example-1:
+                    result:
+                      data:
+                        number: CHG0403011
+                      httpStatus: 201
+            text/html:
+              schema:
+                type: object
+                properties:
+                  result:
+                    type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          number:
+                            type: string
+                            x-ing-type: string
+                        x-ing-type: object
+                      httpStatus:
+                        type: integer
+                        x-ing-type: integer
+                    x-ing-type: object
+                x-examples:
+                  example-1:
+                    result:
+                      data:
+                        number: CHG0403011
+                      httpStatus: 201
+            Create new change example:
+              examples:
+                response:
+                  value:
+                    result:
+                      data:
+                        number: CHG0403011
+                      httpStatus: 201
+  '/api/ingg2/v22/itsm/change/{id}':
+    get:
+      tags:
+        - Change Management
+      summary: Get a change record
+      description: >-
+        Use this request if you want to get detailed information of a specific
+        change record. All non-sensitive fields of the specified change record
+        are returned in the response.
+      operationId: get-itsm-change
+      parameters:
+        - name: id
+          in: path
+          description: >-
+            This can either be the sys_id of the change or the Number of the
+            change
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  result:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        rowCount:
+                          type: integer
+                          x-ing-type: integer
+                        Assigned to:
+                          type: string
+                          x-ing-type: string
+                        Assignment group:
+                          type: string
+                          x-ing-type: string
+                        Category:
+                          type: string
+                          x-ing-type: string
+                        Change phase:
+                          type: string
+                          x-ing-type: string
+                        Change state:
+                          type: string
+                          x-ing-type: string
+                        Number:
+                          type: string
+                          x-ing-type: string
+                        Planned end date:
+                          type: string
+                          x-ing-type: string
+                        Planned start date:
+                          type: string
+                          x-ing-type: string
+                        Requested by:
+                          type: string
+                          x-ing-type: string
+                        Service offering - L1:
+                          type: string
+                          x-ing-type: string
+                        Support offering - L2:
+                          type: string
+                          x-ing-type: string
+                      x-ing-type: object
+                    x-ing-type: array
+                x-examples:
+                  example-1:
+                    result:
+                      - rowCount: 1
+                      - Assigned to: Daniel Wonink
+                        Assignment group: Tech/Infra/GEP/IT4IT
+                        Category: Normal Change
+                        Change phase: RFC Logging
+                        Change state: New
+                        Number: CHG0403010
+                        Planned end date: ''
+                        Planned start date: ''
+                        Requested by: Daniel Wonink (sysadmin)
+                        Service offering - L1: ServiceNow Global
+                        Support offering - L2: ServiceNow_DevOps Support
+            text/html:
+              schema:
+                type: object
+                properties:
+                  result:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        rowCount:
+                          type: integer
+                          x-ing-type: integer
+                        Assigned to:
+                          type: string
+                          x-ing-type: string
+                        Assignment group:
+                          type: string
+                          x-ing-type: string
+                        Category:
+                          type: string
+                          x-ing-type: string
+                        Change phase:
+                          type: string
+                          x-ing-type: string
+                        Change state:
+                          type: string
+                          x-ing-type: string
+                        Number:
+                          type: string
+                          x-ing-type: string
+                        Planned end date:
+                          type: string
+                          x-ing-type: string
+                        Planned start date:
+                          type: string
+                          x-ing-type: string
+                        Requested by:
+                          type: string
+                          x-ing-type: string
+                        Service offering - L1:
+                          type: string
+                          x-ing-type: string
+                        Support offering - L2:
+                          type: string
+                          x-ing-type: string
+                      x-ing-type: object
+                    x-ing-type: array
+                x-examples:
+                  example-1:
+                    result:
+                      - rowCount: 1
+                      - Assigned to: Daniel Wonink
+                        Assignment group: Tech/Infra/GEP/IT4IT
+                        Category: Normal Change
+                        Change phase: RFC Logging
+                        Change state: New
+                        Number: CHG0403010
+                        Planned end date: ''
+                        Planned start date: ''
+                        Requested by: Daniel Wonink (sysadmin)
+                        Service offering - L1: ServiceNow Global
+                        Support offering - L2: ServiceNow_DevOps Support
+            Get a change record example:
+              examples:
+                response:
+                  value:
+                    result:
+                      - rowCount: 1
+                      - Assigned to: Daniel Wonink
+                        Assignment group: Tech/Infra/GEP/IT4IT
+                        Category: Normal Change
+                        Change phase: RFC Logging
+                        Change state: New
+                        Number: CHG0403010
+                        Planned end date: ''
+                        Planned start date: ''
+                        Requested by: Daniel Wonink (sysadmin)
+                        Service offering - L1: ServiceNow Global
+                        Support offering - L2: ServiceNow_DevOps Support
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                type: object
+            text/html:
+              schema:
+                type: object
+    patch:
+      tags:
+        - Change Management
+      summary: Update an incident record
+      description: >-
+        Use this request if you want to update an existing change. This call can
+        only be used if the Change Phase of the change is one of the following:
+
+
+        RFC Logging
+
+        RFC Review and Categorization
+
+        Change Assessment and Planning
+
+
+        You cannot use this API call to move a change to a next phase. You can
+        only update fields in the change.
+      operationId: update-change
+      parameters:
+        - name: id
+          in: path
+          description: >-
+            This can either be the sys_id of the change or the Number of the
+            change
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                type: object
+            text/html:
+              schema:
+                type: object
+  '/api/ingg2/v22/itsm/change/{queryType}/{id}':
+    get:
+      tags:
+        - Change Management
+      summary: Get Changes related to a CI or Service
+      description: "Use this request if you want to get a list of changes related to a CI or Service.\n\t\nid parameter depends on the selected queryType.\n\nIf the queryType is \"ci\", then id can be the sys_id ór Name of a Configuration Item (CI).\nA list of changes related to the CI will be retrieved. These are all the changes where the CI is mentioned in the Impacted CIs related list in the change.\n\nNote: special characters in the name of a Configuration Item need to be encoded.\nA \"/\" (forward slash) requires double encoding: %252F instead of %2F\n\nExample sys_id: /ci/6e5c27cddb773700f90fee71ca961965\nExample Name CI: /ci/CHGTST%20Business%20Application\n\nIf the queryType is \"change\", then id can be the sys_id ór Number of a change.\nA list of CI's and services related to the change will be retrieved. These are the CIs and Services mentioned in the following related lists in the change: Impacted CIs, Affected Services/CIs\n\nExample sys_id: /change/6e5c27cddb773700f90fee71ca961965\nExample Number change: /change/CHG0123456\n\nIf the queryType is \"service\", then id can be the sys_id ór Name of a service.\nThe following are considered services:\n\nService offering - L1\nSupport offering - L2\nSupply offering - L3\nA list of changes related to the specified service will be retrieved. These are all the changes where the service is mentioned in the related list Affected Services/CIs.\n\nExample sys_id: /service/6e5c27cddb773700f90fee71ca961965\nExample Name: /service/CHGTST%20Support%20Offering%20BA02\n\n**Pre-defined list of fields that are returned**\n| queryType = \"ci\"|\n| :-------------- |\n| Assigned to | \n| Assignment group |\n| Number |\n| Short description |\n| Change State |\n| sys_id | \n\n| queryType = \"change\"|\n| :-------------- |\n| Class |\n| Name |\n| sys_id | \n\n| queryType = \"service\"|\n| :-------------- |\n| Assigned to |\n| Assignment group |\n| Number |\n| Short description |\n| Change State |\n| sys_id | "
+      operationId: get-itsm-change-releated-to-ci
+      parameters:
+        - name: queryType
+          in: path
+          description: '"ci" or "change" or "service"'
+          required: true
+          schema:
+            type: string
+        - name: id
+          in: path
+          description: ' The value of this parameter depends on the selected queryType.   If the queryType is "ci", then id can be the sys_id ór Name of a Configuration Item (CI).  A list of changes related to the CI will be retrieved. These are all the changes where the CI is mentioned in the Impacted CIs related list in the change.'
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  result:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        rowCount:
+                          type: integer
+                          x-ing-type: integer
+                        number:
+                          type: string
+                          x-ing-type: string
+                      x-ing-type: object
+                    x-ing-type: array
+                x-examples:
+                  example-1:
+                    result:
+                      - rowCount: 295
+                      - number: CHG0403010
+                      - number: CHG0402998
+                      - number: CHG0402181
+                      - number: CHG0387632
+            text/html:
+              schema:
+                type: object
+                properties:
+                  result:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        rowCount:
+                          type: integer
+                          x-ing-type: integer
+                        number:
+                          type: string
+                          x-ing-type: string
+                      x-ing-type: object
+                    x-ing-type: array
+                x-examples:
+                  example-1:
+                    result:
+                      - rowCount: 295
+                      - number: CHG0403010
+                      - number: CHG0402998
+                      - number: CHG0402181
+                      - number: CHG0387632
+            Changes related example:
+              examples:
+                response:
+                  value:
+                    result:
+                      - rowCount: 4
+                      - number: CHG0403010
+                      - number: CHG0402998
+                      - number: CHG0402181
+                      - number: CHG0387632
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                type: object
+            text/html:
+              schema:
+                type: object
+  '/api/ingg2/v22/itsm/change/approval/{id}':
+    get:
+      tags:
+        - Change Management
+      summary: Get Change Approvals
+      description: >-
+        Use this request if you want to get a list of change approvals for a
+        specific change. A list of all approval records related to the change
+        will be returned.
+
+
+        | Pre-defined list of fields that are returned |
+
+        | :-------------- |
+
+        | Approver name | 
+
+        | Approver corporate key |
+
+        | Approver sys_id |
+
+        | Approval group name |
+
+        | Approval group sys_id |
+
+        | State |
+
+        | Updated date | 
+
+        | Updated by | 
+      operationId: get-api-ingg2-v22-itsm-change-approval-id
+      parameters:
+        - name: id
+          in: path
+          description: >-
+            This can either be the sys_id of the change or the Number of the
+            change
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+            text/html:
+              schema:
+                type: object
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                type: object
+            text/html:
+              schema:
+                type: object
+    patch:
+      tags:
+        - Change Management
+      summary: Patch Request Approval
+      description: >-
+        Use this request if you want to get approval for a specific change. The
+        status of the change will be set to Awaiting Approval.
+      operationId: patch-api-ingg2-v22-itsm-change-approval-id
+      parameters:
+        - name: id
+          in: path
+          description: >-
+            This can either be the sys_id of the change or the Number of the
+            change
+          required: true
+          schema:
+            type: string
+      deprecated: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  result:
+                    type: object
+                    properties:
+                      httpStatus:
+                        type: integer
+                        x-ing-type: integer
+                      information:
+                        type: string
+                        x-ing-type: string
+                    x-ing-type: object
+                x-examples:
+                  example-1:
+                    result:
+                      httpStatus: 200
+                      information: Record Updated Sucessfully
+            text/html:
+              schema:
+                type: object
+                properties:
+                  result:
+                    type: object
+                    properties:
+                      httpStatus:
+                        type: integer
+                        x-ing-type: integer
+                      information:
+                        type: string
+                        x-ing-type: string
+                    x-ing-type: object
+                x-examples:
+                  example-1:
+                    result:
+                      httpStatus: 200
+                      information: Record Updated Sucessfully
+            Patch Request Approval:
+              examples:
+                response:
+                  value:
+                    result:
+                      httpStatus: 200
+                      information: Record Updated Sucessfully
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                type: object
+            text/html:
+              schema:
+                type: object
+  '/api/ingg2/v22/itsm/change/reschedule/{id}':
+    patch:
+      tags:
+        - Change Management
+      summary: Reschedule and Update Change
+      description: >-
+        Use this request if you want to update an existing change that is in one
+        of the following Change phases:
+
+
+        Change Approval
+
+        Coordinate Change Implementation
+
+
+        Most fields in a change that has passed the Change Assessment and 
+        Planning phase are set to read-only. If you need to change the value in
+        one of these fields you can use this request to reschedule the change
+        (it is set back to the Change Assessment and Planning phase) and at the
+        same time update the fields you want to update
+      operationId: patch-reschedule-and-update
+      parameters:
+        - name: id
+          in: path
+          description: >-
+            This can either be the sys_id of the change or the Number of the
+            change
+          required: true
+          schema:
+            type: string
+      requestBody:
+        $ref: '#/components/requestBodies/Change'
+      responses:
+        '200':
+          description: OK
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                type: object
+            text/html:
+              schema:
+                type: object
+  '/api/ingg2/v22/itsm/change/evaluation/{id}':
+    patch:
+      tags:
+        - Change Management
+      summary: Move Change to phase 'Change Evaluation and Closure'
+      description: >-
+        Use this request if you want to move an existing change from the
+        Coordinate Change Implementation phase to the Change Evaluation and
+        Closure phase. 
+      operationId: patch-change-phase
+      parameters:
+        - name: id
+          in: path
+          description: Change number
+          required: true
+          schema:
+            type: string
+      requestBody:
+        $ref: '#/components/requestBodies/Change'
+      responses:
+        '200':
+          description: OK
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                type: object
+            text/html:
+              schema:
+                type: object
+  '/api/ingg2/v22/itsm/change/close/{id}':
+    patch:
+      tags:
+        - Change Management
+      summary: Close change
+      description: >-
+        Use this request if you want to close an existing change that is in the
+        Change Evaluation and Closure phase. 
+      operationId: patch-close-phase
+      parameters:
+        - name: id
+          in: path
+          description: Change number
+          required: true
+          schema:
+            type: string
+      requestBody:
+        $ref: '#/components/requestBodies/Change'
+      responses:
+        '200':
+          description: OK
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                type: object
+            text/html:
+              schema:
+                type: object
+  /api/ingg2/v22/itsm/incident:
+    get:
+      tags:
+        - Incident Management
+      summary: Query Incident records
+      description: "Use this request if you want to get a list of incidents that match specified filter conditions. \n\n**Required parameters**\nThere are no specific required parameters, however at least one query parameter to filter/select the changes that need to be retrieved is required.\n\n**Optional parameters**\n| Name      | Location | Type   | Description  |\n| :-------- | :------- | :----- | :----------- |\n| Number    | URL      | String | The number of the change. You can use an operator to find multiple changes based on their number.   |\n\n\n**Available Operators**\nString operators are case sensitive. They should always be in uppercase.\n\n| Operator | Supported Type | Usage |\n| :------- | :------------- | :---- |\n| STARTSWITH | String | Name**STARTSWITH**=ACT |\n|CONTAINS | String |Name**CONTAINS**=Printer |\n|ENDSWITH | String | Number**ENDSWITH**=004 |\n|BETWEEN | Date (YYY-MM-DD) | Created**BETWEEN**=2017-02-05,2017-02-15 |\n|> | Date (YYY-MM-DD) | Created**>**=2017-02-15 |\n|< | Date (YYY-MM-DD)\tCreated**<**=2017-02-15 |\n|! | String, Reference, Choice | Incident State!=New |\n\n**Using multiple operators** \nMultiple Parameters should be concatenated with \"**&**\" symbol \n*Example:* https://ing.service-now.com/api/ingg2/itsm/incident?DescriptionCONTAINS=Test&Incident State!=New\n\n**Limit the number of records retrieved** \nDe maximum number of records returned by the API is 10.000. If you want to limit the number of records that are returned even further, you can use the parameter **sysparm_limit**. \n*Example:* https://ing.service-now.com/api/ingg2/itsm/incident?DescriptionCONTAINS=Test&Incident State!=New&sysparm_limit=10\n\n**Add field to the response** \nOnly a pre-defined list of fields per change record  are returned in the response. If a required field is not part of this pre-defined list, it can be added with the **sysparm_fields** query parameter. \n*Example:* https://ing.service-now.com/api/ingg2/itsm/incident?DescriptionCONTAINS=Test&Incident State!=New&sysparm_fields=close code,cause code code,cause code \n\nThe following fields are always returned: \n| Pre-defined list of fields that are returned |\n| :-- |\n| Assigned to  |\n| Assignment group |\n| Configuration item |\n| Incident state |\n| Number |\n| Support offering - L2 |\n| Sys ID |\n\n**Note:** you can add fields to the list of fields that are returned. However, it is not possible to exclude fields from the pre-defined list.\n"
+      operationId: search-incidents
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  result:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        rowCount:
+                          type: integer
+                          x-ing-type: integer
+                        Assigned to:
+                          type: string
+                          x-ing-type: string
+                        Assignment group:
+                          type: string
+                          x-ing-type: string
+                        Configuration item:
+                          type: string
+                          x-ing-type: string
+                        Incident state:
+                          type: string
+                          x-ing-type: string
+                        Number:
+                          type: string
+                          x-ing-type: string
+                        Support offering - L2:
+                          type: string
+                          x-ing-type: string
+                        u_sensitive_data_encrypted:
+                          type: string
+                          x-ing-type: string
+                      x-ing-type: object
+                    x-ing-type: array
+            text/html:
+              schema:
+                type: object
+                properties:
+                  result:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        rowCount:
+                          type: integer
+                          x-ing-type: integer
+                        Assigned to:
+                          type: string
+                          x-ing-type: string
+                        Assignment group:
+                          type: string
+                          x-ing-type: string
+                        Configuration item:
+                          type: string
+                          x-ing-type: string
+                        Incident state:
+                          type: string
+                          x-ing-type: string
+                        Number:
+                          type: string
+                          x-ing-type: string
+                        Support offering - L2:
+                          type: string
+                          x-ing-type: string
+                        u_sensitive_data_encrypted:
+                          type: string
+                          x-ing-type: string
+                      x-ing-type: object
+                    x-ing-type: array
+        '206':
+          description: Partial Content
+          content:
+            application/json:
+              schema:
+                type: object
+            text/html:
+              schema:
+                type: object
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                type: object
+            text/html:
+              schema:
+                type: object
+    post:
+      tags:
+        - Incident Management
+      summary: Create a new Incident
+      description: 'Use this request if you want to create a new incident record. '
+      operationId: create-new-incident
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - Assignment group
+                - Description
+                - Impact
+                - Notify by
+                - Short description
+                - Support offering - L2
+                - Urgency
+              properties:
+                Assignment group:
+                  type: string
+                  x-ing-type: string
+                Description:
+                  type: string
+                  x-ing-type: string
+                Impact:
+                  type: string
+                  x-ing-type: string
+                Notify by:
+                  type: string
+                  x-ing-type: string
+                Short description:
+                  type: string
+                  x-ing-type: string
+                Support offering - L2:
+                  type: string
+                  x-ing-type: string
+                Urgency:
+                  type: string
+                  x-ing-type: string
+                Assigned to:
+                  type: string
+                  x-ing-type: string
+                Business user:
+                  type: string
+                  x-ing-type: string
+                Caller:
+                  type: string
+                  x-ing-type: string
+                Category:
+                  type: string
+                  x-ing-type: string
+                Cause code:
+                  type: string
+                  x-ing-type: string
+                Caused by Change:
+                  type: string
+                  x-ing-type: string
+                Close code:
+                  type: string
+                  x-ing-type: string
+                Configuration item:
+                  type: string
+                  x-ing-type: string
+                Contact type:
+                  type: string
+                  x-ing-type: string
+                Environment:
+                  type: string
+                  x-ing-type: string
+                External Customer Impact:
+                  type: boolean
+                  x-ing-type: boolean
+                Incident escalated:
+                  type: boolean
+                  x-ing-type: boolean
+                Location:
+                  type: string
+                  x-ing-type: string
+                Parent Incident:
+                  type: string
+                  x-ing-type: string
+                Problem:
+                  type: string
+                  x-ing-type: string
+                Problem Candidate:
+                  type: boolean
+                  x-ing-type: boolean
+                Resolution Validated:
+                  type: boolean
+                  x-ing-type: boolean
+                Security:
+                  type: boolean
+                  x-ing-type: boolean
+                Service offering - L1:
+                  type: string
+                  description: Name of an existing Service offering - L1.
+                  x-ing-type: string
+                Solution:
+                  type: string
+                  x-ing-type: string
+                Watch list:
+                  type: string
+                  x-ing-type: string
+                Work notes:
+                  type: string
+                  x-ing-type: string
+              x-examples:
+                example-1:
+                  Configuration item: ServiceNow_DevOps_P
+                  Description: >-
+                    Lorem ipsum dolor sit amet, consectetur adipiscing elit.
+                    Nunc consectetur mauris tortor. Integer ac elementum elit,
+                    ac vulputate massa. Donec vehicula purus diam, vitae
+                    bibendum velit convallis sed. Interdum et malesuada fames ac
+                    ante ipsum primis in faucibus. Donec efficitur, ex a cursus
+                    interdum, nibh nibh lacinia turpis, vitae ullamcorper elit
+                    dui et justo. Pellentesque sit amet sollicitudin est. Aenean
+                    eu odio et est auctor rhoncus in vel mi. Fusce vel purus ut
+                    libero tempus gravida
+                  Short description: This is a test
+        description: >-
+          Parameters for this request need to be sent in the request body in
+          JSON format.
+        x-examples:
+          Create new incident example:
+            Assignment Group: My assignment group
+            Configuration item: ServiceNow_DevOps_P
+            Description: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit.'
+            Short description: This is a test
+            Impact: 1 - High
+            Notify by: Email
+            Support offering - L2: My support offering l2
+            Urgency: 1 - High
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+            text/html:
+              schema:
+                type: object
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  httpStatus:
+                    type: integer
+                    x-ing-type: integer
+                  data:
+                    type: object
+                    properties:
+                      number:
+                        type: string
+                        x-ing-type: string
+                      number!id:
+                        type: string
+                        x-ing-type: string
+                    x-ing-type: object
+                x-examples:
+                  example-1:
+                    httpStatus: 201
+                    data:
+                      number: INC8480034
+                      number!id: 4b068ddb0b675910dd26c359a1f8dfeb
+            text/html:
+              schema:
+                type: object
+                properties:
+                  httpStatus:
+                    type: integer
+                    x-ing-type: integer
+                  data:
+                    type: object
+                    properties:
+                      number:
+                        type: string
+                        x-ing-type: string
+                      number!id:
+                        type: string
+                        x-ing-type: string
+                    x-ing-type: object
+                x-examples:
+                  example-1:
+                    httpStatus: 201
+                    data:
+                      number: INC8480034
+                      number!id: 4b068ddb0b675910dd26c359a1f8dfeb
+            Create new incident example:
+              examples:
+                response:
+                  value:
+                    httpStatus: 201
+                    data:
+                      number: INC8480034
+                      number!id: 4b068ddb0b675910dd26c359a1f8dfeb
+  '/api/ingg2/v22/itsm/incident/{id}':
+    get:
+      tags:
+        - Incident Management
+      summary: Get an Incident record
+      description: >-
+        Use this request if you want to get detailed information of a specific
+        incident record. All non-sensitive fields of the specified incident
+        record are returned in the response.
+      operationId: get-itsm-incident
+      parameters:
+        - name: id
+          in: path
+          description: >-
+            This can either be the sys_id of the incident ór the Number of the
+            incident
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+            text/html:
+              schema:
+                type: object
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                type: object
+            text/html:
+              schema:
+                type: object
+    patch:
+      tags:
+        - Incident Management
+      summary: Update an incident record
+      description: Use this request if you want to update a specific incident record.
+      operationId: update-incident
+      parameters:
+        - name: id
+          in: path
+          description: >-
+            This can either be the sys_id of the incident ór the Number of the
+            incident
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                type: object
+            text/html:
+              schema:
+                type: object
+  '/api/ingg2/v22/itsm/incident/reopen/{id}':
+    patch:
+      tags:
+        - Incident Management
+      summary: Reopen an Incident
+      description: Use this request if you want to reopen an incident record.
+      operationId: reopen-incident
+      parameters:
+        - name: id
+          in: path
+          description: >-
+            This can either be the sys_id of the incident ór the Number of the
+            incident
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+            text/html:
+              schema:
+                type: object
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                type: object
+            text/html:
+              schema:
+                type: object
+  '/api/ingg2/v22/itsm/incident/resolve/{id}':
+    patch:
+      tags:
+        - Incident Management
+      summary: Resolve an Incident
+      description: Use this request if you want to resolve an incident record.
+      operationId: resolve-incident
+      parameters:
+        - name: id
+          in: path
+          description: >-
+            This can either be the sys_id of the incident ór the Number of the
+            incident
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+            text/html:
+              schema:
+                type: object
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                type: object
+            text/html:
+              schema:
+                type: object
+  '/api/ingg2/v22/itsm/incident/{queryType}/{id}':
+    get:
+      tags:
+        - Incident Management
+      summary: Get Incident Affected Items
+      description: >-
+        Use this request if you want to get detailed information for incident
+        affected items.
+      operationId: get-api-ingg2-v22-itsm-incident-queryType-id
+      parameters:
+        - name: queryType
+          in: path
+          description: '{queryType} should either "ci" or "incident'
+          required: true
+          schema:
+            type: string
+        - name: id
+          in: path
+          description: >-
+            if queryType is ci, then {id} should be valid CI name or sys_id of a
+            CI record. else {id} should be a valid incient  number or sys_id of
+            the incident record.
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+            text/html:
+              schema:
+                type: object
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                type: object
+            text/html:
+              schema:
+                type: object
+        '422':
+          description: Unprocessable Entity (WebDAV)
+          content:
+            application/json:
+              schema:
+                type: object
+            text/html:
+              schema:
+                type: object
+  /api/ingg2/v22/itsm/call:
+    post:
+      tags:
+        - Call Management
+      summary: Create a new Call
+      description: >-
+        Parameters for this request need to be sent in the request body in JSON
+        format.
+
+
+        **The Call module of the ITSM ServiceNow API has been developed for and
+        is only available to Bank Romania and the Web Portal team for specific
+        use cases. No other access is allowed/granted.**
+      operationId: post-api-ingg2-v22-itsm-call
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Call'
+        description: >-
+          Parameters for this request need to be sent in the request body in
+          JSON format.
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  result:
+                    type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          number:
+                            type: string
+                            x-ing-type: string
+                          number!id:
+                            type: string
+                            x-ing-type: string
+                        x-ing-type: object
+                      httpStatus:
+                        type: integer
+                        x-ing-type: integer
+                    x-ing-type: object
+                x-examples:
+                  example-1:
+                    result:
+                      data:
+                        number: CAL0105982
+                        number!id: 65681c1ddb3b3700f90fee71ca96195e
+                      httpStatus: 201
+            text/html:
+              schema:
+                type: object
+                properties:
+                  result:
+                    type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          number:
+                            type: string
+                            x-ing-type: string
+                          number!id:
+                            type: string
+                            x-ing-type: string
+                        x-ing-type: object
+                      httpStatus:
+                        type: integer
+                        x-ing-type: integer
+                    x-ing-type: object
+                x-examples:
+                  example-1:
+                    result:
+                      data:
+                        number: CAL0105982
+                        number!id: 65681c1ddb3b3700f90fee71ca96195e
+                      httpStatus: 201
+            Create Call example:
+              examples:
+                response:
+                  value:
+                    result:
+                      data:
+                        number: CAL0105982
+                        number!id: 65681c1ddb3b3700f90fee71ca96195e
+                      httpStatus: 201
+  '/api/ingg2/v22/itsm/call/{id}':
+    get:
+      tags:
+        - Call Management
+      summary: Get a Call record
+      description: >-
+        Use this request if you want to get detailed information of a specific
+        call record. All non-sensitive fields of the specified call record are
+        returned in the response.
+
+
+        **The Call module of the ITSM ServiceNow API has been developed for and
+        is only available to Bank Romania and the Web Portal team for specific
+        use cases. No other access is allowed/granted.**
+      operationId: get-api-ingg2-v22-itsm-call
+      parameters:
+        - name: id
+          in: path
+          description: >-
+            This can either be the sys_id of the call or the Number of the call 
+            Example sys_id: 397d56e70f3db10034c17f5ce1050e0a  Example Number:
+            CAL0123456
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+            text/html:
+              schema:
+                type: object
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                type: object
+            text/html:
+              schema:
+                type: object
+  '/api/ingg2/v22/itsm/call/{queryType}/{id}':
+    get:
+      tags:
+        - Call Management
+      summary: Get Calls related to a CI or Incident
+      description: >-
+        Use this request to retrieve a list of calls related to a specific
+        Configuration Item (CI) or a specific Incident.
+
+
+        **The Call module of the ITSM ServiceNow API has been developed for and
+        is only available to Bank Romania and the Web Portal team for specific
+        use cases. No other access is allowed/granted.**
+      operationId: get-api-ingg2-v22-itsm-call-queryType
+      parameters:
+        - name: queryType
+          in: path
+          description: '"ci" or "incident"'
+          required: true
+          schema:
+            type: string
+        - name: id
+          in: path
+          description: >-
+            The value of this parameter depends on the selected queryType.  If
+            the queryType is "ci", then id can be the sys_id ór Name of a
+            Configuration Item (CI). A list of calls related to the CI will be
+            retrieved. These are all the calls where the CI is mentioned in the
+            Affected CIs related list in the call.  Note: special characters in
+            the name of a Configuration Item need to be encoded. A "/" (forward
+            slash) requires double encoding: %252F instead of %2F  Example
+            sys_id: /ci/6e5c27cddb773700f90fee71ca961965 Example Name CI:
+            /ci/CALLTST%20Business%20Application  If the queryType is
+            "incident", then id can be the sys_id ór Number of an Incident. A
+            list of calls related to the Incident will be retrieved. These are
+            all the calls where the Incident is mentioned in the Incident field.
+            In the Incident you can find these calls on the Calls related list. 
+            Example sys_id: /incident/6e5c27cddb773700f90fee71ca961965 Example
+            Number incident: /incident/INC0123456
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+            text/html:
+              schema:
+                type: object
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                type: object
+            text/html:
+              schema:
+                type: object
+  /api/ingg2/v22/itsm/ci:
+    get:
+      tags:
+        - Configuration Management
+      summary: Query Configuration Item records
+      description: "Use this request if you want to get a list of configuration items that match specified filter conditions. \n\n**Available Operators**\nString operators are case sensitive. They should always be in uppercase.\n\n| Operator | Supported Type | Usage |\n| :------- | :------------- | :---- |\n| STARTSWITH | String | Name**STARTSWITH**=ACT |\n|CONTAINS | String |Name**CONTAINS**=Printer |\n|ENDSWITH | String | Number**ENDSWITH**=004 |\n|BETWEEN | Date (YYY-MM-DD) | Created**BETWEEN**=2017-02-05,2017-02-15 |\n|> | Date (YYY-MM-DD) | Created**>**=2017-02-15 |\n|< | Date (YYY-MM-DD)\tCreated**<**=2017-02-15 |\n|! | String, Reference, Choice | Incident State!=New |\n\n**Using multiple operators** \nMultiple Parameters should be concatenated with \"**&**\" symbol \nExample: https://ing.service-now.com/api/ingg2/itsm/change?DescriptionCONTAINS=Test**&**Incident State!=New\n\n**Limit the number of records retrieved** \nDe maximum number of records returned by the API is 10.000. If you want to limit the number of records that are returned even further, you can use the parameter **sysparm_limit**. \nExample: https://ing.service-now.com/api/ingg2/itsm/change?DescriptionCONTAINS=Test&Incident State!=New&sysparm_limit=10\n\n**Add field to the response** \nOnly a pre-defined list of fields per change record  are returned in the response. If a required field is not part of this pre-defined list, it can be added with the **sysparm_fields** query parameter. \nExample: https://ing.service-now.com/api/ingg2/itsm/change?DescriptionCONTAINS=Test&Incident State!=New&sysparm_fields=close code,cause code \n"
+      operationId: search-ci
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+            text/html:
+              schema:
+                type: object
+  '/api/ingg2/v22/itsm/ci/{id}':
+    get:
+      tags:
+        - Configuration Management
+      summary: Get a Configuration Item record
+      description: >-
+        Use this request if you want to get detailed information of a specific
+        configuration item record. 
+      operationId: get-api-ingg2-v22-itsm-ci-id
+      parameters:
+        - name: id
+          in: path
+          description: '{id} should be a valid table name'
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+            text/html:
+              schema:
+                type: object
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                type: object
+            text/html:
+              schema:
+                type: object
+    post:
+      tags:
+        - Configuration Management
+      summary: Create a Configuration Item
+      description: |-
+        Use this request if you want to create a new configuration item record.
+        The provided id should be a valid table in ServiceNow. 
+      operationId: post-api-ingg2-v22-itsm-ci-id
+      parameters:
+        - name: id
+          in: path
+          description: '{id} should be a valid table name'
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - Asset Owner
+                - Company
+                - Environment
+                - IT Custodian
+                - Install Status
+                - Name
+                - Operational status
+              properties:
+                Name:
+                  type: string
+                  x-ing-type: string
+                Company:
+                  type: string
+                  x-ing-type: string
+                Install Status:
+                  type: string
+                  x-ing-type: string
+                Operational status:
+                  type: string
+                  x-ing-type: string
+                Environment:
+                  type: string
+                  x-ing-type: string
+                IT Product:
+                  type: string
+                  x-ing-type: string
+                Config Admin Group:
+                  type: string
+                  x-ing-type: string
+                Asset Owner:
+                  type: string
+                  x-ing-type: string
+                IT Custodian:
+                  type: string
+                  x-ing-type: string
+              additionalProperties: {}
+              x-examples:
+                Example 1:
+                  Name: JcS Test 20230330_02
+                  Company: ING
+                  Install Status: Installed
+                  Operational status: Operational
+                  Environment: Production
+                  IT Product: P04335
+                  Asset Owner: Joyce Soesman
+                  IT Custodian: Mike van den Berge
+        description: >-
+          Request body should contains the data in JSON format
+
+          Examples are u_cmdb_unix for a Linux computer or u_cmdb_nt for Windows
+          Servers
+        x-examples:
+          Create CI with Config Admin Group:
+            Name: JcS Test 20230330_01
+            Company: ING
+            Install Status: Installed
+            Operational status: Operational
+            Environment: Production
+            Config Admin Group: Tech/GS/IT4IT/ServiceNowInterface
+            Asset Owner: Joyce Soesman
+            IT Custodian: Mike van den Berge
+          Create CI with IT Product:
+            Name: JcS Test 20230330_02
+            Company: ING
+            Install Status: Installed
+            Operational status: Operational
+            Environment: Production
+            IT Product: P04335
+            Asset Owner: Joyce Soesman
+            IT Custodian: Mike van den Berge
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+            text/html:
+              schema:
+                type: object
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                type: object
+            text/html:
+              schema:
+                type: object
+        '409':
+          description: Record Exists
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  httpStatus:
+                    type: integer
+                    x-ing-type: integer
+                  error:
+                    type: string
+                    x-ing-type: string
+                x-examples:
+                  example-1:
+                    httpStatus: 409
+                    error: Record Exists
+            text/html:
+              schema:
+                type: object
+                properties:
+                  httpStatus:
+                    type: integer
+                    x-ing-type: integer
+                  error:
+                    type: string
+                    x-ing-type: string
+                x-examples:
+                  example-1:
+                    httpStatus: 409
+                    error: Record Exists
+            Create Configuration example record exists:
+              examples:
+                response:
+                  value:
+                    httpStatus: 409
+                    error: Record Exists
+    patch:
+      tags:
+        - Configuration Management
+      summary: Update a configuration item
+      description: Use this request if you want to update a configuration record.
+      operationId: patch-api-ingg2-v22-itsm-ci-id
+      parameters:
+        - name: id
+          in: path
+          description: '{id} should be a valid table name'
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  httpStatus:
+                    type: integer
+                    x-ing-type: integer
+                  error:
+                    type: string
+                    x-ing-type: string
+                x-examples:
+                  example-1:
+                    httpStatus: 401
+                    error: User does not have write access.
+            text/html:
+              schema:
+                type: object
+                properties:
+                  httpStatus:
+                    type: integer
+                    x-ing-type: integer
+                  error:
+                    type: string
+                    x-ing-type: string
+                x-examples:
+                  example-1:
+                    httpStatus: 401
+                    error: User does not have write access.
+            Update a Configuration Item 401 example:
+              examples:
+                response:
+                  value:
+                    httpStatus: 401
+                    error: User does not have write access.
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                type: object
+            text/html:
+              schema:
+                type: object
+        '406':
+          description: Not Acceptable
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  Additional Information:
+                    type: string
+                    x-ing-type: string
+                  httpStatus:
+                    type: integer
+                    x-ing-type: integer
+                  information:
+                    type: string
+                    x-ing-type: string
+                x-examples:
+                  example-1:
+                    Additional Information: 'Invalid values provided for this fields:u_ing_entity. '
+                    httpStatus: 206
+                    information: Record partially updated
+            text/html:
+              schema:
+                type: object
+                properties:
+                  Additional Information:
+                    type: string
+                    x-ing-type: string
+                  httpStatus:
+                    type: integer
+                    x-ing-type: integer
+                  information:
+                    type: string
+                    x-ing-type: string
+                x-examples:
+                  example-1:
+                    Additional Information: 'Invalid values provided for this fields:u_ing_entity. '
+                    httpStatus: 206
+                    information: Record partially updated
+            Update a Configuration Item 406 example:
+              examples:
+                response:
+                  value:
+                    Additional Information: 'Invalid values provided for this fields:u_ing_entity. '
+                    httpStatus: 206
+                    information: Record partially updated
+  '/api/ingg2/v22/itsm/ci/rel/{id}':
+    get:
+      tags:
+        - Configuration Management
+      summary: Get a Configuration Item Relationship record
+      description: >-
+        Use this request if you want to get detailed information of a specific
+        configuration item relationship record. 
+      operationId: get-api-ingg2-v22-itsm-ci-rel-id
+      parameters:
+        - name: id
+          in: path
+          description: '{id} should be a valid CI name/sys_id/ING Indentifier'
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+            text/html:
+              schema:
+                type: object
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                type: object
+            text/html:
+              schema:
+                type: object
+    post:
+      tags:
+        - Configuration Management
+      summary: Create a Configuration Item Relationship record
+      description: >-
+        Use this request if you want to create a new configuration item
+        relationship record. Request body should contains the data in JSON
+        format
+      operationId: post-api-ingg2-v22-itsm-ci-rel-id
+      parameters:
+        - name: id
+          in: path
+          description: '{id} should be a valid CI name/sys_id/ING Indentifier'
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                child:
+                  type: string
+                  x-ing-type: string
+                parent:
+                  type: string
+                  x-ing-type: string
+                type:
+                  type: string
+                  x-ing-type: string
+        description: Provide relationship details in JSON
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+            text/html:
+              schema:
+                type: object
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                type: object
+            text/html:
+              schema:
+                type: object
+components:
+  schemas:
+    Error:
+      type: object
+      properties:
+        result:
+          type: object
+          properties:
+            httpStatus:
+              description: the returned HTTP Status
+              type: integer
+            error:
+              description: generic message belonging to the returned HTTP Status
+              type: string
+            custom error:
+              description: detailed error message
+              type: string
+    ReturnedItems:
+      type: object
+      properties:
+        result:
+          type: object
+          properties:
+            httpStatus:
+              description: the returned HTTP Status
+              type: integer
+            next cursor:
+              description: >-
+                used in cursorbased pagination. position of the next actionable
+                lcm item to be returned. typically the value to pass as cursor
+                in next call. empty when there are no more records to return.
+              type: string
+            records returned in this call:
+              description: the number of actionable LCM items returned in this call
+              type: integer
+            timestamp total determination:
+              description: timestamp on which total actionable LCM items was determined
+              type: string
+              format: date-time
+            total actionable LCM items:
+              description: >-
+                the total number of actionable LCM items for the given Business
+                Application
+              type: integer
+            data:
+              type: array
+              items:
+                $ref: '#/components/schemas/LcmItem'
+    Ci:
+      type: object
+      properties:
+        ING Identifier:
+          description: the ING Identifier of the CI
+          type: string
+        Name:
+          description: the name of the CI
+          type: string
+    LcmItem:
+      type: object
+      properties:
+        Active:
+          description: >-
+            indicates whether this LCM item is active. active indicates if data
+            is (still) delivered on the LCM item.
+          type: boolean
+        False Positive:
+          description: >-
+            indicates whether this LCM item is a false positive. false positive
+            says something about the accuracy of the delivered data.
+          type: boolean
+        False Positive Justification:
+          description: justification for why false positive field has been set to true
+          type: string
+        LCM Status:
+          description: status of the LCM item
+          type: string
+          enum:
+            - Supported
+            - To be migrated
+            - Unsupported
+        Publisher:
+          description: the publisher of the software
+          type: string
+        Product:
+          description: the software product
+          type: string
+        Version:
+          description: the normalized version of the software product
+          type: string
+        Edition:
+          description: the edition of the software product
+          type: string
+        Discovery model:
+          description: primary display name of the discovery model
+          type: string
+        Business Application:
+          $ref: '#/components/schemas/Ci'
+        Host:
+          allOf:
+            - description: >-
+                The first node encountered going down the stack from the
+                Business Application towards the Software Installation
+            - $ref: '#/components/schemas/Ci'
+        Installed on:
+          allOf:
+            - description: >-
+                The first node encountered going up the stack from the Software
+                Installation towards the Business Application
+            - $ref: '#/components/schemas/Ci'
+        Software Installation:
+          $ref: '#/components/schemas/SoftwareInstallation'
+        Applicable Lifecycle:
+          $ref: '#/components/schemas/SoftwareProductLifecycle'
+        Created:
+          description: >-
+            timestamp on which the LCM item was created in ServiceNow DevOps
+            (SNDO)
+          type: string
+          format: date-time
+        Created by:
+          description: >-
+            corporate key of the user who created the LCM item in ServiceNow
+            DevOps (SNDO)
+          type: string
+        Updated:
+          description: >-
+            timestamp of the most recent update to the LCM item in ServiceNow
+            DevOps (SNDO)
+          type: string
+          format: date-time
+        Updated by:
+          description: >-
+            corporate key of the user who performed the most recent update to
+            the LCM item in ServiceNow DevOps (SNDO)
+          type: string
+        Audited On:
+          description: >-
+            timestamp of the most recent check in ServiceNow DevOps (SNDO)
+            whether the determined and derived values are still applicable for
+            the LCM item
+          type: string
+          format: date-time
+    SoftwareInstallation:
+      type: object
+      properties:
+        Publisher:
+          type: string
+        Display name:
+          type: string
+        Version:
+          description: the discovered/scanned version of the software product
+          type: string
+        Install location:
+          description: the location of the Software Installation on the Installed on
+          type: string
+        Installed on:
+          $ref: '#/components/schemas/Ci'
+        Discovery source:
+          description: >-
+            the source that delivered the software installation to ServiceNow
+            DevOps (SNDO)
+          type: string
+        Tenant:
+          description: the tenant. not delivered by most sources.
+          type: string
+        Last scanned:
+          description: most recent scan date as delivered by the Discovery source
+          type: string
+          format: date
+        Created:
+          description: >-
+            timestamp on which the Software Installation was created in
+            ServiceNow DevOps (SNDO)
+          type: string
+          format: date-time
+        Created by:
+          description: >-
+            corporate key of the user who created the Software Installation in
+            ServiceNow DevOps (SNDO)
+          type: string
+        Updated:
+          description: >-
+            timestamp of the most recent update to the Software Installation in
+            ServiceNow DevOps (SNDO)
+          type: string
+          format: date-time
+        Updated by:
+          description: >-
+            corporate key of the user who performed the most recent update to
+            the Software Installation in ServiceNow DevOps (SNDO)
+          type: string
+    SoftwareProductLifecycle:
+      type: object
+      properties:
+        Active:
+          type: boolean
+        Class:
+          description: >-
+            indicates whether this is a Custom Lifecycle specific for ING or
+            delivered by ServiceNow Data Service
+          type: string
+        Publisher:
+          description: >-
+            indicates for which Publisher this Software Product Lifecycle is
+            applicable
+          type: string
+        Product:
+          description: >-
+            indicates for which Product this Software Product Lifecycle is
+            applicable
+          type: string
+        Version:
+          description: >-
+            indicates for which Version this Software Product Lifecycle is
+            applicable
+          type: string
+        Edition:
+          description: >-
+            indicates for which Edition this Software Product Lifecycle is
+            applicable
+          type: string
+        Platform:
+          allOf:
+            - description: >-
+                used for Custom Lifecycles specific for ING. indicates a
+                specific Platform - i.e. Support Offering - to which this
+                Software Product Lifecycle applies.
+            - $ref: '#/components/schemas/Ci'
+        IT Risk Entity:
+          description: >-
+            used for Custom Lifecycles specific for ING. indicates a specific IT
+            Risk Entity to which this Software Product Lifecycle applies.
+          type: string
+        Application:
+          allOf:
+            - description: >-
+                used for Custom Lifecycles specific for ING. indicates a
+                specific Business Application to which this Software Product
+                Lifecycle applies.
+            - $ref: '#/components/schemas/Ci'
+        Description:
+          description: more detailed info concerning the Software Product Lifecycle
+          type: string
+        Lifecycle phase:
+          type: string
+        Risk:
+          description: the Risk involved with the Lifecycle phase
+          type: string
+        Phase start date:
+          description: date on which the Lifecycle phase starts
+          type: string
+          format: date
+    Change:
+      type: object
+      required:
+        - Description
+        - Requested by
+        - Short description
+        - Support offering - L2
+      properties:
+        Requested by:
+          type: string
+          example: Mike van den Berge
+          description: >-
+            Name of the requestor default value Creator of the change (the NPA
+            used to send the API call to create the change)
+          x-ing-type: string
+        Description:
+          type: string
+          example: Lorem ipsum dolor sit amet
+          description: Free text.
+          maxLength: 4000
+          x-ing-type: string
+        Short description:
+          type: string
+          example: Lorem ipsum dolor sit amet
+          description: Free text
+          maxLength: 160
+          x-ing-type: string
+        Support offering - L2:
+          type: string
+          example: CHGTST Support Offering RS02
+          description: >-
+            Name of an existing Support offering - L2. 
+
+            **Note:** the Assignment group in a change is automatically filled
+            based on the selected Support offering - L2
+          x-ing-type: string
+        Assignment group:
+          type: string
+          description: >-
+            The Assignment group in a change is automatically filled based on
+            the selected Support offering - L2
+          x-ing-type: string
+        Assigned to:
+          type: string
+          example: Mike van den Berge
+          description: Name of an existing ServiceNow user.
+          x-ing-type: string
+        CI under change:
+          type: string
+          example: ServiceNow_DevOps_P
+          description: Name of an existing CI.
+          x-ing-type: string
+        Environment:
+          type: string
+          example: Acceptance
+          enum:
+            - Production
+            - Acceptance
+            - Other
+          x-ing-type: string
+        External reference:
+          type: string
+          example: >-
+            Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nunc
+            consectetur mauris tortor.
+          description: Free text
+          maxLength: 1000
+          x-ing-type: string
+        Override Risk:
+          type: string
+          example: 'true'
+          description: >-
+            Checkbox to allow the value of the Risk field to be overridden.
+
+            The value of the Risk field is automatically calculated, but that
+            value can be overridden by setting the value of this field to
+            "true".
+
+            If this value is set to "true", a Work note needs to be sent to give
+            a reason for overriding the calculated value of the Risk field.
+          default: 'false'
+          enum:
+            - 'true'
+            - 'false'
+          x-ing-type: string
+        Risk:
+          type: string
+          example: Low
+          description: >-
+            The value of this field is automatically calculated based on the
+            values of the risk parameters of the change. It is a read-only field
+            that can only be edited if the field Override Risk is set to "true".
+
+            Default value: calculated value
+          enum:
+            - Low
+            - Medium
+            - High
+          x-ing-type: string
+        Service offering - L1:
+          type: string
+          example: CHGTST Service Offering 01
+          description: >-
+            Name of an existing Service offering - L1.
+
+            Default value: automatically filled based on the Support offering -
+            L2 
+
+            **Note:** Only Service offerings related to the selected Support
+            offering can be selected. Usually there is only one Service offering
+            - L1 linked to a Support offering - L2, so this field should
+            automatically be filled with the correct value.
+          x-ing-type: string
+        Urgency:
+          type: string
+          example: 2 - Medium
+          description: Field to specify the Urgency of the change.
+          default: 3 - Low
+          enum:
+            - 1 - High
+            - 2 - Medium
+            - 3 - Low
+          x-ing-type: string
+        Work notes:
+          type: string
+          example: >-
+            Lorem ipsum work noti sit amet, consectetur adipiscing elit. Nunc
+            consectetur mauris tortor. Integer ac elementum elit
+          description: Free text.
+          maxLength: 4000
+          x-ing-type: string
+        Automated deployment used:
+          type: string
+          example: 'true'
+          description: Checkbox to indicate whether automated deployment is used.
+          default: 'false'
+          enum:
+            - 'true'
+            - 'false'
+          x-ing-type: string
+        Fall Back possible:
+          type: string
+          example: 'true'
+          description: Checkbox to indicate whether fall back is possible.
+          default: 'false'
+          enum:
+            - 'true'
+            - 'false'
+          x-ing-type: string
+        Outage is inside agreed Maintenance Window:
+          type: string
+          example: 'true'
+          description: >-
+            Checkbox to indicate if outage is inside agreed Maintenance Window. 
+
+            **Note:** If the field Outage required in the Schedule section is
+            set to "No" the value of this field is automatically set to "true"
+            and the field becomes read-only. 
+
+            Only send a value for this field if you set the value of the field
+            Outage required to "Yes" ánd outage is scheduled inside of the
+            agreed Maintenance Window.
+          default: 'false'
+          x-ing-type: string
+        Redundant architecture in place and deployment cell by cell:
+          type: string
+          example: 'true'
+          description: Checkbox to indicate whether Redundant architecture is in place.
+          default: 'false'
+          enum:
+            - 'true'
+            - 'false'
+          x-ing-type: string
+        Planned start date:
+          type: string
+          example: '31-10-2019 14:00:00'
+          description: >-
+            The date/time the change is planned to start.  format DD-MM-YYYY
+            HH:MM:SS
+          x-ing-type: string
+        Planned end date:
+          type: string
+          example: '31-10-2019 15:00:00'
+          description: >-
+            The date/time the change is planned to end.  format 'DD-MM-YYYY
+            HH:MM:SS'
+          x-ing-type: string
+        Outage Required:
+          type: string
+          example: 'No'
+          description: >-
+            Set this field to "Yes" if outage is required during the
+            implementation fo the change. If no outage is required, set it to
+            "No".
+
+            When this field is set to "Yes" the following fields become
+            available:
+             
+            - Scheduled downtime start (required field)
+
+            - Scheduled downtime end (required field)
+
+            - Copy schedule
+
+            When this field is set to "No", the field Outage is inside agreed
+            Maintenance Window in the Risk Calculation section is automatically
+            set to "true" ánd read-only.
+          enum:
+            - 'Yes'
+            - 'No'
+          x-ing-type: string
+        Scheduled downtime start:
+          type: string
+          example: '31-10-2019 14:15:00'
+          description: >-
+            If Outage required is set to "Yes", this field becomes an available
+            and required field. It is used to indicate on what date and at what
+            time the outage is planned to start.
+          x-ing-type: string
+        Scheduled downtime end:
+          type: string
+          example: '31-10-2019 14:45:00'
+          description: >-
+            If Outage required is set to "Yes", this field becomes an available
+            and required field. It is used to indicate on what date and at what
+            time the outage is planned to end. 
+             
+            **Note:** the date/time needs to be between the Planned start date
+            and Planned end date ánd after the Scheduled downtime start. 
+             
+            **Always** send a value for this field when Outage required is set
+            to "Yes". 
+
+            **Never** send a value for this field when Outage required is set to
+            "No".
+          x-ing-type: string
+        Copy schedule:
+          type: string
+          example: 'true'
+          description: >-
+            If Outage required is set to "Yes", this field becomes an
+            available. 
+
+            When set to "yes" all outage information (if the outage is within
+            the requested change window) is copied to the Impacted CI’s. 
+             
+            **Never** send a value for this field when Outage required is set to
+            "No".
+          default: 'false'
+          enum:
+            - 'true'
+            - 'false'
+          x-ing-type: string
+        Change plan:
+          type: string
+          example: Lorem ipsum dolor change plani
+          description: Free text.
+          maxLength: 4000
+          x-ing-type: string
+        Backout plan:
+          type: string
+          example: Lorem ipsum dolor backout plani
+          description: Free text.
+          maxLength: 4000
+          x-ing-type: string
+        Test plan:
+          type: string
+          example: Lorem ipsum dolor test planni
+          description: Free text.
+          maxLength: 4000
+          x-ing-type: string
+        encryption:
+          type: string
+          example: 'no'
+          description: To encrypt or not to encrypt an attachment
+          enum:
+            - 'yes'
+            - 'no'
+          x-ing-type: string
+        attachment:
+          type: string
+          example: '{"Test bijlage.txt": "VGVzdCBtZXQgYmlqbGFnZS4="}'
+          description: >-
+            The attachment should be in the form of filename: based64 encoded
+            string
+          x-ing-type: string
+      title: Change
+      x-stoplight:
+        id: ffbfscs47ul08
+      x-examples:
+        example-1:
+          Requested_by: Daniel Wonink
+          Support offering - L2: ServiceNow_DevOps Support
+          Assignment group: Tech/Infra/GEP/IT4IT
+          Short description: modify servers
+          Description: servers are obsolte and have to be decommissioned
+    Call:
+      type: object
+      required:
+        - Business user
+        - Caller
+        - Description
+        - Service offering - L1
+        - Short description
+      properties:
+        Caller:
+          type: string
+          example: Mike van den Berge
+          description: Name of an existing ServiceNow user.
+          x-ing-type: string
+        Business user:
+          type: string
+          example: Mike van den Berge
+          description: Name of an existing ServiceNow user.
+          x-ing-type: string
+        Service offering - L1:
+          type: string
+          example: 'Service offering - L1": "CALLTST Service Offering'
+          description: Name of an existing Service offering - L1.
+          x-ing-type: string
+        Short description:
+          type: string
+          example: This is a test
+          description: Free text
+          maxLength: 160
+          x-ing-type: string
+        Description:
+          type: string
+          example: 'Lorem ipsum dolor sit amet, consectetur adipiscing eli'
+          description: Free text
+          maxLength: 4000
+          x-ing-type: string
+        Contact type:
+          type: string
+          x-ing-type: string
+        Notify by:
+          type: string
+          x-ing-type: string
+        Location:
+          type: string
+          x-ing-type: string
+        Support offering - L2:
+          type: string
+          x-ing-type: string
+        Configuration item:
+          type: string
+          x-ing-type: string
+        Category:
+          type: string
+          x-ing-type: string
+        Impact:
+          type: string
+          x-ing-type: string
+        Urgency:
+          type: string
+          x-ing-type: string
+        Priority:
+          type: string
+          x-ing-type: string
+        Watch list:
+          type: string
+          x-ing-type: string
+        Knowledge:
+          type: string
+          x-ing-type: string
+        External customer impact:
+          type: string
+          x-ing-type: string
+        Solution:
+          type: string
+          x-ing-type: string
+        Additional comments (Business user Visible):
+          type: string
+          x-ing-type: string
+        Work notes:
+          type: string
+          x-ing-type: string
+      title: Call
+      x-stoplight:
+        id: ed4pjbrkz30a6
+      x-examples:
+        Call example:
+          Caller: CALLTST Caller
+          Business user: CALLTST Business User
+          Service offering - L1: CALLTST Service Offering
+          Short description: This is a test
+          Description: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit.'
+  securitySchemes:
+    basicHttpAuthentication:
+      description: Basic HTTP Authentication
+      type: http
+      scheme: Basic
+  requestBodies:
+    Change:
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Change'
+      description: >-
+        Parameters for this request need to be sent in the request body in JSON
+        format.
+x-stoplight:
+  id: mh5e7o8pnnlck

@@ -1,0 +1,17 @@
+{
+    "name": "publish-collection",
+    "version": "0.0.1",
+    "description": "Publish Postman and Bruno Collection from OpenAPI spec",
+    "scripts": {
+        "publish-postman": "portman --cliOptionsFile ../portman/portman-cli-options.json",
+        "publish-bruno": "bru import openapi --source ../openapi/lcm_snapi.yaml --output-file ../collection/bruno.json --collection-name='ServiceNow LCM Calendar'",
+        "publish-collection": "openapi-examples-validator ../openapi/lcm_snapi.yaml",
+        "publish-wiremock": "wiremock push open-api 7kz8o --file ../openapi/lcm_snapi.yaml"
+    },
+    "author": "Mike van den Berge",
+    "license": "ICS",
+    "dependencies": {
+        "@apideck/portman": "^1.32.1",
+        "@usebruno/cli":  "^2.10.0"
+    }
+}

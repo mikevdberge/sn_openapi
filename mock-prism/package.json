@@ -1,0 +1,14 @@
+{
+    "name": "prism-mock-server",
+    "version": "0.0.1",
+    "description": "Prism mock server",
+    "scripts": {
+        "mock": "prism mock ../openapi/lcm_snapi.yaml --p 4010",
+        "mock-dynamic": "prism mock -d ../openapi/lcm_snapi.yaml --p 4010"
+    },
+    "author": "Mike van den Berge",
+    "license": "ICS",
+    "dependencies": {
+        "@stoplight/prism-cli": "^5.5.3"
+    }
+}

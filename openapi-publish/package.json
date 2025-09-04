@@ -1,0 +1,15 @@
+{
+    "name": "openapi-publish",
+    "version": "0.0.1",
+    "description": "OpenAPI formatting and publishing",
+    "scripts": {
+        "publish-openapi-yaml": "openapi-format ../openapi/lcm_snapi.yaml --output public_lcm_snapi.yaml",
+        "publish-openapi-json": "openapi-format ../openapi/lcm_snapi.yaml --output public_lcm_snapi.json",
+        "publish-openapi": "openapi-examples-validator ../openapi/lcm_snapi.yaml"
+    },
+    "author": "Mike van den Berge",
+    "license": "ICS",
+    "dependencies": {
+        "openapi-format": "^1.16.0"
+    }
+}

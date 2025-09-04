@@ -1,0 +1,26 @@
+{
+  "inputs": [
+    {
+      "inputFile": "../openapi/lcm_snapi.yaml",
+      "description": {
+        "append": true,
+        "title": {
+          "value": "LCM",
+          "headingLevel" : 2
+        }
+      }
+    },
+    {
+      "inputFile": "../openapi/ServiceNow_ITSM_API_v3.yaml",
+      "description": {
+        "append": true,
+        "title": {
+          "value": "ITSM",
+          "headingLevel" : 2
+        }
+      }
+
+    }
+  ],
+  "output": "./servicenow_snapi.yaml"
+}

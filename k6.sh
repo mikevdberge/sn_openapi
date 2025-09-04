@@ -1,0 +1,1 @@
+k6 run k6-test/k6-script.js

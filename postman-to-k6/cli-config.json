@@ -1,0 +1,7 @@
+{
+    "iterations": "10",
+    "output": "k6-test/k6-script.js",
+    "k6-params": "k6/k6-params.json",
+    "environment": "",
+    "separate": true
+}

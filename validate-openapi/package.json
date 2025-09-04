@@ -1,0 +1,17 @@
+{
+    "name": "validate-openapi",
+    "version": "0.0.1",
+    "description": "OpenAPI validation with Redocly. Spectral and OpenAPI example validator",
+    "scripts": {
+        "validate-openapi": "redocly lint ../openapi/lcm_snapi.yaml",
+        "validate-openapi-spectral": "spectral lint ../openapi/lcm_snapi.yaml",
+        "validate-examples": "openapi-examples-validator ../openapi/lcm_snapi.yaml"
+    },
+    "author": "Mike van den Berge",
+    "license": "ICS",
+    "dependencies": {
+        "@stoplight/spectral-cli": "^6.11.0",
+        "@redocly/cli": "^1.8.1",
+        "openapi-examples-validator": "^5.0.0"
+    }
+}

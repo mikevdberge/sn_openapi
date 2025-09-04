@@ -1,0 +1,10 @@
+{
+  "local": "../openapi/lcm_snapi.yaml",
+  "baseUrl": "https://servicenow-lcm.wiremockapi.cloud",
+  "output": "../collection/postman.json",
+  "portmanConfigFile": "../portman/portman-config.json",
+  "postmanConfigFile": "../postman//postman-config.json",
+  "includeTests": true,
+  "syncPostman": false,
+  "runNewman": true
+}

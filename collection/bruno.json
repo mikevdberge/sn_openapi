@@ -1,0 +1,124 @@
+{
+  "name": "ServiceNow LCM Calendar",
+  "uid": "Fi8Tu0oy898lQucNtccqh",
+  "version": "1",
+  "items": [
+    {
+      "uid": "CUwPjVRJBEwAp76kRSI8R",
+      "name": "calendar",
+      "type": "folder",
+      "items": [
+        {
+          "uid": "gKGp8WNGjc3IhSVwEFofc",
+          "name": "Retrieves actionable LCM Calendar items",
+          "type": "http-request",
+          "request": {
+            "url": "{{baseUrl}}/api/x_ingg2_lcm_snapi/lcm/lcm_calendar/actionable_items/:id",
+            "method": "GET",
+            "auth": {
+              "mode": "none",
+              "basic": null,
+              "bearer": null,
+              "digest": null
+            },
+            "headers": [],
+            "params": [
+              {
+                "uid": "zBm5mkVazlI9GPOxsXvRF",
+                "name": "id",
+                "value": "",
+                "description": "the ING Identifier of the Business Application",
+                "enabled": true,
+                "type": "path"
+              },
+              {
+                "uid": "JMtHSgV2Hw3ZAANSNBFfj",
+                "name": "limit",
+                "value": "",
+                "description": "the maximum number of actionable lcm items that should be returned. enter 0 to only have metadata such as totals returned.",
+                "type": "query"
+              },
+              {
+                "uid": "DmrHNZ342PW36ilVye2ry",
+                "name": "cursor",
+                "value": "",
+                "description": "used in cursorbased pagination. the starting position from where to return actionable lcm items. typically the next cursor value as was retrieved in previous call.",
+                "type": "query"
+              }
+            ],
+            "body": {
+              "mode": "none",
+              "json": null,
+              "text": null,
+              "xml": null,
+              "formUrlEncoded": [],
+              "multipartForm": []
+            },
+            "script": {
+              "res": null
+            }
+          },
+          "seq": 1
+        }
+      ]
+    }
+  ],
+  "environments": [
+    {
+      "uid": "K099mguSw6FNq50bNBUrB",
+      "name": "to be used by ServiceNow engineers only for development of this API",
+      "variables": [
+        {
+          "uid": "elTeLuiaL7HWUeK282lmC",
+          "name": "baseUrl",
+          "value": "https://ingdev2.service-now.com",
+          "type": "text",
+          "enabled": true,
+          "secret": false
+        }
+      ]
+    },
+    {
+      "uid": "1L8bWyoqEM8yNX6eZbOdM",
+      "name": "SNDO Test environment",
+      "variables": [
+        {
+          "uid": "6eUJyboUaO0jY7oNVjkUv",
+          "name": "baseUrl",
+          "value": "https://ingtst.service-now.com",
+          "type": "text",
+          "enabled": true,
+          "secret": false
+        }
+      ]
+    },
+    {
+      "uid": "GTfzqdu0OhVEovlN8YkOA",
+      "name": "SNDO Acceptance environment",
+      "variables": [
+        {
+          "uid": "uTaOrJUDOBFZpUHIJfK6m",
+          "name": "baseUrl",
+          "value": "https://ingacc.service-now.com",
+          "type": "text",
+          "enabled": true,
+          "secret": false
+        }
+      ]
+    },
+    {
+      "uid": "EjusxYU3ipNRB5JRZ4QdF",
+      "name": "SNDO Production environment",
+      "variables": [
+        {
+          "uid": "LWJaaf56GCtRJutNhfzPs",
+          "name": "baseUrl",
+          "value": "https://ing.service-now.com",
+          "type": "text",
+          "enabled": true,
+          "secret": false
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+postman-to-k6 --cli-options-file postman-to-k6/cli-config.json collection/postman.json

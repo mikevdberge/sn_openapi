@@ -1,0 +1,348 @@
+openapi: 3.1.0
+info:
+  title: ServiceNow LCM API
+  description: Provides several API resources for LCM process
+  version: '0.2'
+  license:
+    name: ICS
+    url: ing.com
+  contact:
+    name: Mike van den Berge
+    email: mike.van.den.berge@gmail.com
+    url: 'https://ing.service-now.com'
+servers:
+  - description: to be used by ServiceNow engineers only for development of this API
+    url: 'https://ingdev2.service-now.com'
+  - description: SNDO Test environment
+    url: 'https://ingtst.service-now.com'
+  - description: SNDO Acceptance environment
+    url: 'https://ingacc.service-now.com'
+  - description: SNDO Production environment
+    url: 'https://ing.service-now.com'
+security:
+  - basicHttpAuthentication: []
+tags:
+  - name: calendar
+    description: LCM Calendar
+paths:
+  '/api/x_ingg2_lcm_snapi/lcm/lcm_calendar/actionable_items/{id}':
+    get:
+      summary: Retrieves actionable LCM Calendar items
+      description: Retrieves actionable LCM Calendar items for a given Business Application
+      operationId: GetCalendar
+      tags:
+        - calendar
+      parameters:
+        - name: id
+          examples:
+            backstage:
+              value: df1659ad1ba3a110f14c42a0f54bcbf8
+            unauthorized:
+              value: 401
+            precondition failed:
+              value: 412
+            unprocessable entity:
+              value: 422
+            internal server Error:
+              value: 500
+          in: path
+          description: the ING Identifier of the Business Application
+          required: true
+        - name: limit
+          in: query
+          description: the maximum number of actionable lcm items that should be returned. enter 0 to only have metadata such as totals returned.
+          schema:
+            type: integer
+            minimum: 0
+            maximum: 10000
+        - name: cursor
+          in: query
+          description: used in cursorbased pagination. the starting position from where to return actionable lcm items. typically the next cursor value as was retrieved in previous call.
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReturnedItems'
+              examples:
+                backstage:
+                  summary: Example of a calendar for Backstage
+                  value:
+                    result:
+                      httpStatus: 200
+                      next cursor: ''
+                      records returned in this call: 1
+                      timestamp total determination: '2019-08-24T14:15:22Z'
+                      total actionable LCM items: 1
+                      data:
+                        - Active: true
+                          False Positive: false
+                          LCM Status: To be migrated
+                          Publisher: Commvault Systems
+                          Product: MediaAgent
+                          Version: 11.32.38
+                          Edition: ''
+                          Discovery model: File Agent 11.32.00.38-80.32000.0.5494260.320.61000
+                          Installed on:
+                            ING Identifier: c20e3691c305c6547473311a05013158
+                            Name: clrv0000302475
+        '401':
+          description: unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                unauthorized:
+                  value:
+                    result:
+                      httpStatus: 401
+                      error: Not authorized
+                      custom error: user is not authorized
+        '412':
+          description: precondition failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                precondition failed:
+                  value:
+                    result:
+                      httpStatus: 412
+                      error: Precondition failed
+                      custom error: Missing required fields
+        '422':
+          description: unprocessable entity
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                unprocessable entity:
+                  value:
+                    result:
+                      httpStatus: 422
+                      error: Unprocessable entity
+                      custom error: Unprocessable entity
+        '500':
+          description: internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                internal server Error:
+                  value:
+                    result:
+                      httpStatus: 500
+                      error: Internal Server Error
+                      custom error: Internal Server Error
+components:
+  securitySchemes:
+    basicHttpAuthentication:
+      description: Basic HTTP Authentication
+      type: http
+      scheme: Basic
+  schemas:
+    Error:
+      type: object
+      properties:
+        result:
+          type: object
+          properties:
+            httpStatus:
+              description: the returned HTTP Status
+              type: integer
+            error:
+              description: generic message belonging to the returned HTTP Status
+              type: string
+            custom error:
+              description: detailed error message
+              type: string
+    ReturnedItems:
+      type: object
+      properties:
+        result:
+          type: object
+          properties:
+            httpStatus:
+              description: the returned HTTP Status
+              type: integer
+            next cursor:
+              description: used in cursorbased pagination. position of the next actionable lcm item to be returned. typically the value to pass as cursor in next call. empty when there are no more records to return.
+              type: string
+            records returned in this call:
+              description: the number of actionable LCM items returned in this call
+              type: integer
+            timestamp total determination:
+              description: timestamp on which total actionable LCM items was determined
+              type: string
+              format: date-time
+            total actionable LCM items:
+              description: the total number of actionable LCM items for the given Business Application
+              type: integer
+            data:
+              type: array
+              items:
+                $ref: '#/components/schemas/LcmItem'
+    Ci:
+      type: object
+      properties:
+        ING Identifier:
+          description: the ING Identifier of the CI
+          type: string
+        Name:
+          description: the name of the CI
+          type: string
+    LcmItem:
+      type: object
+      properties:
+        Active:
+          description: indicates whether this LCM item is active. active indicates if data is (still) delivered on the LCM item.
+          type: boolean
+        False Positive:
+          description: indicates whether this LCM item is a false positive. false positive says something about the accuracy of the delivered data.
+          type: boolean
+        False Positive Justification:
+          description: justification for why false positive field has been set to true
+          type: string
+        LCM Status:
+          description: status of the LCM item
+          type: string
+          enum:
+            - Supported
+            - To be migrated
+            - Unsupported
+        Publisher:
+          description: the publisher of the software
+          type: string
+        Product:
+          description: the software product
+          type: string
+        Version:
+          description: the normalized version of the software product
+          type: string
+        Edition:
+          description: the edition of the software product
+          type: string
+        Discovery model:
+          description: primary display name of the discovery model
+          type: string
+        Business Application:
+          $ref: '#/components/schemas/Ci'
+        Host:
+          allOf:
+            - description: The first node encountered going down the stack from the Business Application towards the Software Installation
+            - $ref: '#/components/schemas/Ci'
+        Installed on:
+          allOf:
+            - description: The first node encountered going up the stack from the Software Installation towards the Business Application
+            - $ref: '#/components/schemas/Ci'
+        Software Installation:
+          $ref: '#/components/schemas/SoftwareInstallation'
+        Applicable Lifecycle:
+          $ref: '#/components/schemas/SoftwareProductLifecycle'
+        Created:
+          description: timestamp on which the LCM item was created in ServiceNow DevOps (SNDO)
+          type: string
+          format: date-time
+        Created by:
+          description: corporate key of the user who created the LCM item in ServiceNow DevOps (SNDO)
+          type: string
+        Updated:
+          description: timestamp of the most recent update to the LCM item in ServiceNow DevOps (SNDO)
+          type: string
+          format: date-time
+        Updated by:
+          description: corporate key of the user who performed the most recent update to the LCM item in ServiceNow DevOps (SNDO)
+          type: string
+        Audited On:
+          description: timestamp of the most recent check in ServiceNow DevOps (SNDO) whether the determined and derived values are still applicable for the LCM item
+          type: string
+          format: date-time
+    SoftwareInstallation:
+      type: object
+      properties:
+        Publisher:
+          type: string
+        Display name:
+          type: string
+        Version:
+          description: the discovered/scanned version of the software product
+          type: string
+        Install location:
+          description: the location of the Software Installation on the Installed on
+          type: string
+        Installed on:
+          $ref: '#/components/schemas/Ci'
+        Discovery source:
+          description: the source that delivered the software installation to ServiceNow DevOps (SNDO)
+          type: string
+        Tenant:
+          description: the tenant. not delivered by most sources.
+          type: string
+        Last scanned:
+          description: most recent scan date as delivered by the Discovery source
+          type: string
+          format: date
+        Created:
+          description: timestamp on which the Software Installation was created in ServiceNow DevOps (SNDO)
+          type: string
+          format: date-time
+        Created by:
+          description: corporate key of the user who created the Software Installation in ServiceNow DevOps (SNDO)
+          type: string
+        Updated:
+          description: timestamp of the most recent update to the Software Installation in ServiceNow DevOps (SNDO)
+          type: string
+          format: date-time
+        Updated by:
+          description: corporate key of the user who performed the most recent update to the Software Installation in ServiceNow DevOps (SNDO)
+          type: string
+    SoftwareProductLifecycle:
+      type: object
+      properties:
+        Active:
+          type: boolean
+        Class:
+          description: indicates whether this is a Custom Lifecycle specific for ING or delivered by ServiceNow Data Service
+          type: string
+        Publisher:
+          description: indicates for which Publisher this Software Product Lifecycle is applicable
+          type: string
+        Product:
+          description: indicates for which Product this Software Product Lifecycle is applicable
+          type: string
+        Version:
+          description: indicates for which Version this Software Product Lifecycle is applicable
+          type: string
+        Edition:
+          description: indicates for which Edition this Software Product Lifecycle is applicable
+          type: string
+        Platform:
+          allOf:
+            - description: used for Custom Lifecycles specific for ING. indicates a specific Platform - i.e. Support Offering - to which this Software Product Lifecycle applies.
+            - $ref: '#/components/schemas/Ci'
+        IT Risk Entity:
+          description: used for Custom Lifecycles specific for ING. indicates a specific IT Risk Entity to which this Software Product Lifecycle applies.
+          type: string
+        Application:
+          allOf:
+            - description: used for Custom Lifecycles specific for ING. indicates a specific Business Application to which this Software Product Lifecycle applies.
+            - $ref: '#/components/schemas/Ci'
+        Description:
+          description: more detailed info concerning the Software Product Lifecycle
+          type: string
+        Lifecycle phase:
+          type: string
+        Risk:
+          description: the Risk involved with the Lifecycle phase
+          type: string
+        Phase start date:
+          description: date on which the Lifecycle phase starts
+          type: string
+          format: date
