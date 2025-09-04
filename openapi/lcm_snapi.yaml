@@ -12,13 +12,7 @@ info:
     url: https://ing.service-now.com
 servers:
   - description: to be used by ServiceNow engineers only for development of this API
-    url: https://ingdev2.service-now.com
-  - description: SNDO Test environment
-    url: https://ingtst.service-now.com
-  - description: SNDO Acceptance environment
-    url: https://ingacc.service-now.com
-  - description: SNDO Production environment
-    url: https://ing.service-now.com
+    url: https://servicenow-lcm.wiremockapi.cloud
 security:
   - basicHttpAuthentication: []
 tags:
